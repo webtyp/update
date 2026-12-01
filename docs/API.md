@@ -14,6 +14,7 @@
 - `ErrManifestSignature`: Error when a manifest signature does not match the public key.
 - `ErrManifestCompose`: Error for malformed manifest compose digest.
 - `ErrComposeMismatch`: Error when the compose.yaml does not match the signed digest.
+- `ChecksumsAsset`, `ChecksumsBundleAsset`: Release asset names of the checksums list and of its Sigstore bundle.
 - `VerifyChecksum(asset string, data, sums []byte) error`: Verifies data's SHA256 against the entry for asset in a checksums.txt body.
 - `Digest(data []byte) string`: Returns the content address the manifest uses ("sha256:" + lowercase hex).
 - `Manifest.CheckCompose(data []byte) error`: Reports whether data is the compose file this manifest signed.

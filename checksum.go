@@ -7,6 +7,15 @@ import (
 	"strings"
 )
 
+// ChecksumsAsset is the Release asset listing "<sha256 hex>  <asset>" per line.
+// Example: download(releaseURL + "/" + update.ChecksumsAsset)
+const ChecksumsAsset = "checksums.txt"
+
+// ChecksumsBundleAsset is the Release asset holding the Sigstore bundle that signs ChecksumsAsset's exact
+// bytes, produced keyless by the release workflow (cosign sign-blob --bundle) and checked by webtyp.com/update/keyless.
+// Example: download(releaseURL + "/" + update.ChecksumsBundleAsset)
+const ChecksumsBundleAsset = ChecksumsAsset + ".sigstore.json"
+
 // VerifyChecksum was MOVED verbatim from webtyp/installer (mode_binary.go:
 // verifyChecksum) — only the name was exported. It verifies data's SHA256 against
 // the entry for asset in a checksums.txt body ("<hex>  <asset>" per line).
