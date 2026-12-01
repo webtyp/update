@@ -6,6 +6,7 @@ Reusable self-update for Go CLIs: latest-version resolution, SHA256 checksum ver
 ## Features
 
 - **Signed manifests (container images)**: Prevents forged or moved releases by verifying a release signature over the image digest and compose file before pulling. The manifest names the image **and** the compose file; the updater calls `CheckCompose` before using the downloaded `compose.yaml`.
+- **Keyless release signatures (binaries)**: `keyless.Verify` checks that a GitHub Actions workflow signed `checksums.txt` for a given tag with Sigstore (cosign `sign-blob --bundle`): no publisher key to keep, rotate or lose.
 - **Latest Version Resolution**: Find the latest release tag from a GitHub repository.
 - **Checksum Verification**: Verify downloaded assets against a `checksums.txt` file.
 - **Atomic Binary Replacement**: Swap the current binary with a new one, with automatic backup and rollback support.

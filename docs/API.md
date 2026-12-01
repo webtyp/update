@@ -25,3 +25,13 @@
 - `Rollback(targetPath, backupPath string) error`: Restores a backup file over the target path.
 - `EnvGitHubToken`: Environment variable name for the primary GitHub token.
 - `EnvGHToken`: Environment variable name for the fallback GitHub token.
+
+## keyless (`webtyp.com/update/keyless`)
+
+Separate package so importing `update` does not compile the Sigstore client.
+
+- `Workflow{Repo, File}`: the GitHub Actions workflow allowed to sign; `Workflow.Identity(tag)` is the certificate subject GitHub gives it for that tag.
+- `Verify(data, bundleJSON []byte, w Workflow, tag string) error`: the bundle (cosign `sign-blob --bundle`) signs data and was issued to w at tag, against Sigstore's public-good root (TUF, cached under `~/.sigstore`).
+- `VerifyWithRoot(trustedRootJSON, data, bundleJSON []byte, w Workflow, tag string) error`: the same against a given `trusted_root.json`.
+- `ErrBundle`, `ErrRoot`, `ErrSignature`: compare with `errors.Is`.
+- `GitHubActionsIssuer`: the OIDC issuer of the runner token.
