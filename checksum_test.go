@@ -22,3 +22,12 @@ func TestVerifyChecksum(t *testing.T) {
 		t.Errorf("expected success on correct checksum, got: %v", err)
 	}
 }
+
+func TestAssetName(t *testing.T) {
+	if got := AssetName("webtyp", Target{"linux", "amd64"}); got != "webtyp-linux-amd64" {
+		t.Errorf("got %q", got)
+	}
+	if got := AssetName("webtyp", Target{"windows", "amd64"}); got != "webtyp-windows-amd64.exe" {
+		t.Errorf("got %q", got)
+	}
+}

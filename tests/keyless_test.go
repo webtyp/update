@@ -11,7 +11,7 @@ import (
 // The fixtures are a real release: webtyp/app v0.8.73's checksums.txt and the bundle its release workflow
 // (webtyp/core, release.yml) produced keyless, plus Sigstore's public-good trusted_root.json at that date.
 var (
-	releaseSigner = keyless.Workflow{Repo: "webtyp/core", File: "release.yml"}
+	releaseSigner = keyless.ReleaseOf("webtyp/core")
 	releaseTag    = "v0.8.73"
 )
 

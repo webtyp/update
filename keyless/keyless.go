@@ -13,6 +13,7 @@ import (
 	"github.com/sigstore/sigstore-go/pkg/bundle"
 	"github.com/sigstore/sigstore-go/pkg/root"
 	"github.com/sigstore/sigstore-go/pkg/verify"
+	"webtyp.com/update"
 )
 
 // GitHubActionsIssuer is the OIDC issuer of the GitHub Actions runner token named in the signing certificate.
@@ -36,6 +37,13 @@ var (
 type Workflow struct {
 	Repo string // "owner/name" of the repository the workflow runs in
 	File string // file name under .github/workflows, e.g. "release.yml"
+}
+
+// ReleaseOf is the release workflow of repo: the one workflow (update.ReleaseWorkflowFile) every webtyp binary
+// release is built, signed and published by.
+// Example: keyless.ReleaseOf("acme/core") == keyless.Workflow{Repo: "acme/core", File: "release.yml"}
+func ReleaseOf(repo string) Workflow {
+	return Workflow{Repo: repo, File: update.ReleaseWorkflowFile}
 }
 
 // Identity is the certificate subject GitHub gives the workflow when it runs for tag.
