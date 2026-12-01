@@ -16,15 +16,6 @@ import (
 	"webtyp.com/update"
 )
 
-// GitHubActionsIssuer is the OIDC issuer of the GitHub Actions runner token named in the signing certificate.
-const GitHubActionsIssuer = "https://token.actions.githubusercontent.com"
-
-const (
-	githubURL    = "https://github.com/"
-	workflowsDir = "/.github/workflows/"
-	tagRef       = "@refs/tags/"
-)
-
 // Errors returned by Verify; compare with errors.Is.
 var (
 	ErrBundle    = errors.New("keyless: the Sigstore bundle is malformed")
@@ -32,31 +23,11 @@ var (
 	ErrSignature = errors.New("keyless: the bundle does not sign these bytes for this workflow and tag")
 )
 
-// Workflow names the GitHub Actions workflow allowed to sign: its repository and its file under .github/workflows.
-// Example: keyless.Workflow{Repo: "acme/core", File: "release.yml"}
-type Workflow struct {
-	Repo string // "owner/name" of the repository the workflow runs in
-	File string // file name under .github/workflows, e.g. "release.yml"
-}
-
-// ReleaseOf is the release workflow of repo: the one workflow (update.ReleaseWorkflowFile) every webtyp binary
-// release is built, signed and published by.
-// Example: keyless.ReleaseOf("acme/core") == keyless.Workflow{Repo: "acme/core", File: "release.yml"}
-func ReleaseOf(repo string) Workflow {
-	return Workflow{Repo: repo, File: update.ReleaseWorkflowFile}
-}
-
-// Identity is the certificate subject GitHub gives the workflow when it runs for tag.
-// Example: Workflow{"acme/core", "release.yml"}.Identity("v1.2.0") == "https://github.com/acme/core/.github/workflows/release.yml@refs/tags/v1.2.0"
-func (w Workflow) Identity(tag string) string {
-	return githubURL + w.Repo + workflowsDir + w.File + tagRef + tag
-}
-
 // Verify checks that bundleJSON signs data and was issued to w running for tag, against Sigstore's public-good
 // trusted root (fetched through TUF and cached under ~/.sigstore). Binding the tag refuses an older signed release
 // served under a newer name.
-// Example: err := keyless.Verify(sums, bundleJSON, keyless.Workflow{Repo: "acme/core", File: "release.yml"}, "v1.2.0")
-func Verify(data, bundleJSON []byte, w Workflow, tag string) error {
+// Example: err := keyless.Verify(sums, bundleJSON, update.ReleaseOf("acme/core"), "v1.2.0")
+func Verify(data, bundleJSON []byte, w update.Workflow, tag string) error {
 	tr, err := root.FetchTrustedRoot()
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrRoot, err)
@@ -66,7 +37,7 @@ func Verify(data, bundleJSON []byte, w Workflow, tag string) error {
 
 // VerifyWithRoot is Verify against a given trusted_root.json instead of the live one (an offline check, a test).
 // Example: err := keyless.VerifyWithRoot(rootJSON, sums, bundleJSON, w, "v1.2.0")
-func VerifyWithRoot(trustedRootJSON, data, bundleJSON []byte, w Workflow, tag string) error {
+func VerifyWithRoot(trustedRootJSON, data, bundleJSON []byte, w update.Workflow, tag string) error {
 	tr, err := root.NewTrustedRootFromJSON(trustedRootJSON)
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrRoot, err)
@@ -74,7 +45,7 @@ func VerifyWithRoot(trustedRootJSON, data, bundleJSON []byte, w Workflow, tag st
 	return verifyWith(tr, data, bundleJSON, w, tag)
 }
 
-func verifyWith(tr root.TrustedMaterial, data, bundleJSON []byte, w Workflow, tag string) error {
+func verifyWith(tr root.TrustedMaterial, data, bundleJSON []byte, w update.Workflow, tag string) error {
 	var b bundle.Bundle
 	if err := b.UnmarshalJSON(bundleJSON); err != nil {
 		return fmt.Errorf("%w: %v", ErrBundle, err)
@@ -87,7 +58,7 @@ func verifyWith(tr root.TrustedMaterial, data, bundleJSON []byte, w Workflow, ta
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrRoot, err)
 	}
-	id, err := verify.NewShortCertificateIdentity(GitHubActionsIssuer, "", w.Identity(tag), "")
+	id, err := verify.NewShortCertificateIdentity(update.GitHubActionsIssuer, "", w.Identity(tag), "")
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrSignature, err)
 	}

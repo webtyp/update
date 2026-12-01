@@ -31,3 +31,11 @@ func TestAssetName(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestCosignVerify(t *testing.T) {
+	got := ReleaseOf("acme/core").CosignVerify("cosign", "b.json", "sums", "$TAG")
+	want := `cosign verify-blob --bundle b.json --certificate-identity "https://github.com/acme/core/.github/workflows/release.yml@refs/tags/$TAG" --certificate-oidc-issuer https://token.actions.githubusercontent.com sums`
+	if got != want {
+		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}

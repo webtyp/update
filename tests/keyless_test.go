@@ -5,13 +5,14 @@ import (
 	"os"
 	"testing"
 
+	"webtyp.com/update"
 	"webtyp.com/update/keyless"
 )
 
 // The fixtures are a real release: webtyp/app v0.8.73's checksums.txt and the bundle its release workflow
 // (webtyp/core, release.yml) produced keyless, plus Sigstore's public-good trusted_root.json at that date.
 var (
-	releaseSigner = keyless.ReleaseOf("webtyp/core")
+	releaseSigner = update.ReleaseOf("webtyp/core")
 	releaseTag    = "v0.8.73"
 )
 
@@ -45,7 +46,7 @@ func TestKeyless_RefusesAnotherTag(t *testing.T) {
 // Another repository's or another workflow's signature is not the publisher's.
 func TestKeyless_RefusesAnotherWorkflow(t *testing.T) {
 	root, sums, bundle := fixtures(t)
-	for _, w := range []keyless.Workflow{{Repo: "acme/core", File: "release.yml"}, {Repo: "webtyp/core", File: "other.yml"}} {
+	for _, w := range []update.Workflow{{Repo: "acme/core", File: "release.yml"}, {Repo: "webtyp/core", File: "other.yml"}} {
 		if err := keyless.VerifyWithRoot(root, sums, bundle, w, releaseTag); !errors.Is(err, keyless.ErrSignature) {
 			t.Errorf("want ErrSignature for %+v, got %v", w, err)
 		}
