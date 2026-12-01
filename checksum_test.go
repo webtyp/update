@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -37,5 +38,17 @@ func TestCosignVerify(t *testing.T) {
 	want := `cosign verify-blob --bundle b.json --certificate-identity "https://github.com/acme/core/.github/workflows/release.yml@refs/tags/$TAG" --certificate-oidc-issuer https://token.actions.githubusercontent.com sums`
 	if got != want {
 		t.Errorf("got  %s\nwant %s", got, want)
+	}
+}
+
+func TestPinnedImage(t *testing.T) {
+	d := "sha256:" + strings.Repeat("a", 64)
+	if got, err := PinnedImage([]byte("ghcr.io/acme/tool@"+d+"\n"), "ghcr.io/acme/tool"); err != nil || got != "ghcr.io/acme/tool@"+d {
+		t.Errorf("got %q %v", got, err)
+	}
+	for _, bad := range []string{"ghcr.io/acme/tool:latest", "ghcr.io/evil/tool@" + d, "ghcr.io/acme/tool@sha256:short", ""} {
+		if _, err := PinnedImage([]byte(bad), "ghcr.io/acme/tool"); err != ErrImagePin {
+			t.Errorf("%q: want ErrImagePin, got %v", bad, err)
+		}
 	}
 }

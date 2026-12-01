@@ -18,6 +18,7 @@
 - `Workflow{Repo, File}`, `ReleaseOf(repo)`, `Workflow.Identity(tag)`: who may sign a release (the release workflow of a repository) and the certificate subject it gets for a tag.
 - `Workflow.CosignVerify(cosign, bundle, data, tag)`: the same check as a shell command, for scripts and actions.
 - `GitHubActionsIssuer`, `CosignInstallerAction`: the runner token issuer; the action that installs cosign.
+- `ImageAsset`, `PinnedImage(body, image)`, `ErrImagePin`: a release that publishes a container image names it pinned by digest in `image.txt` (covered by the signed checksums); `PinnedImage` accepts only that image at a sha256 digest.
 - `ChecksumsAsset`, `ChecksumsBundleAsset`: Release asset names of the checksums list and of its Sigstore bundle.
 - `VerifyChecksum(asset string, data, sums []byte) error`: Verifies data's SHA256 against the entry for asset in a checksums.txt body.
 - `Digest(data []byte) string`: Returns the content address the manifest uses ("sha256:" + lowercase hex).
