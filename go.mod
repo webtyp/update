@@ -4,7 +4,7 @@ go 1.27.0
 
 require (
 	github.com/sigstore/sigstore-go v1.4.1
-	webtyp.com/crypto v0.0.33
+	webtyp.com/crypto v0.0.34
 )
 
 require (
