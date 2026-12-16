@@ -33,8 +33,8 @@
 
 ## keyless (`webtyp.com/update/keyless`)
 
-Separate package so importing `update` does not compile the Sigstore client.
+Separate package so importing `update` does not compile the X.509/Sigstore verifier.
 
-- `Verify(data, bundleJSON []byte, w update.Workflow, tag string) error`: the bundle (cosign `sign-blob --bundle`) signs data and was issued to w at tag, against Sigstore's public-good root (TUF, cached under `~/.sigstore`).
+- `Verify(data, bundleJSON []byte, w update.Workflow, tag string) error`: the bundle (cosign `sign-blob --bundle`) signs data and was issued to `w` at `tag`, verified in pure Go stdlib against the embedded public-good `trusted_root.json` (no TUF or external dependencies).
 - `VerifyWithRoot(trustedRootJSON, data, bundleJSON []byte, w update.Workflow, tag string) error`: the same against a given `trusted_root.json`.
 - `ErrBundle`, `ErrRoot`, `ErrSignature`: compare with `errors.Is`.
