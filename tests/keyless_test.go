@@ -1,6 +1,8 @@
 package tests
 
 import (
+	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"os"
 	"testing"
@@ -76,5 +78,68 @@ func TestKeyless_Identity(t *testing.T) {
 	want := "https://github.com/webtyp/core/.github/workflows/release.yml@refs/tags/v0.8.73"
 	if got := releaseSigner.Identity(releaseTag); got != want {
 		t.Errorf("Identity = %q, want %q", got, want)
+	}
+}
+
+func TestKeyless_VerifyUsesEmbeddedRoot(t *testing.T) {
+	_, sums, bundle := fixtures(t)
+	if err := keyless.Verify(sums, bundle, releaseSigner, releaseTag); err != nil {
+		t.Fatalf("embedded trusted root must verify a real release: %v", err)
+	}
+}
+
+func TestKeyless_RefusesTamperedSignature(t *testing.T) {
+	root, sums, bundle := fixtures(t)
+	var doc map[string]any
+	if err := json.Unmarshal(bundle, &doc); err != nil {
+		t.Fatal(err)
+	}
+	ms := doc["messageSignature"].(map[string]any)
+	rawSig, err := base64.StdEncoding.DecodeString(ms["signature"].(string))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rawSig[len(rawSig)-1] ^= 0xff
+	ms["signature"] = base64.StdEncoding.EncodeToString(rawSig)
+	tampered, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := keyless.VerifyWithRoot(root, sums, tampered, releaseSigner, releaseTag); !errors.Is(err, keyless.ErrSignature) {
+		t.Fatalf("want ErrSignature for tampered signature, got %v", err)
+	}
+}
+
+func TestKeyless_RefusesTamperedTlogProof(t *testing.T) {
+	root, sums, bundle := fixtures(t)
+	var doc map[string]any
+	if err := json.Unmarshal(bundle, &doc); err != nil {
+		t.Fatal(err)
+	}
+	vm := doc["verificationMaterial"].(map[string]any)
+	entries := vm["tlogEntries"].([]any)
+	entry := entries[0].(map[string]any)
+	proof := entry["inclusionProof"].(map[string]any)
+	hashes := proof["hashes"].([]any)
+	h0, err := base64.StdEncoding.DecodeString(hashes[0].(string))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h0[0] ^= 0xff
+	hashes[0] = base64.StdEncoding.EncodeToString(h0)
+	tampered, err := json.Marshal(doc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := keyless.VerifyWithRoot(root, sums, tampered, releaseSigner, releaseTag); !errors.Is(err, keyless.ErrSignature) {
+		t.Fatalf("want ErrSignature for tampered inclusion proof, got %v", err)
+	}
+}
+
+func TestKeyless_RefusesEmptyTrustedRoot(t *testing.T) {
+	_, sums, bundle := fixtures(t)
+	empty := []byte(`{"tlogs":[],"certificateAuthorities":[],"ctlogs":[]}`)
+	if err := keyless.VerifyWithRoot(empty, sums, bundle, releaseSigner, releaseTag); !errors.Is(err, keyless.ErrRoot) {
+		t.Fatalf("want ErrRoot for empty trusted root, got %v", err)
 	}
 }
