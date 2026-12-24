@@ -176,3 +176,23 @@ func TestCheckCompose(t *testing.T) {
 		t.Errorf("CheckCompose(abd) err = %v, want %s", err, update.ErrComposeMismatch)
 	}
 }
+
+// D41: a keyless release has no manifest.sig; its manifest is trusted only through the signed checksums.
+func TestManifest_OfChecksums(t *testing.T) {
+	m := update.Manifest{Version: "v0.0.78", Image: testImage, Digest: testDigest, ComposeDigest: testCompose}
+	text, err := update.EncodeManifest(m)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sums := []byte(update.Digest(text)[len("sha256:"):] + "  " + update.ManifestAsset + "\n")
+	got, err := update.ManifestOfChecksums(text, sums)
+	if err != nil || got != m {
+		t.Fatalf("got %v %v, want %v", got, err, m)
+	}
+	if _, err := update.ManifestOfChecksums([]byte(strings.Replace(string(text), "v0.0.78", "v0.0.79", 1)), sums); err == nil {
+		t.Fatal("a manifest that is not the one in the signed checksums must be refused")
+	}
+	if _, err := update.EncodeManifest(update.Manifest{Version: "latest", Image: testImage, Digest: testDigest, ComposeDigest: testCompose}); err == nil {
+		t.Fatal("an invalid manifest must not be encoded")
+	}
+}

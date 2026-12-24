@@ -94,6 +94,26 @@ func VerifyManifest(text, signature, publicKey []byte) (Manifest, error) {
 	return parseManifest(text)
 }
 
+// EncodeManifest validates m and returns its canonical text, the ManifestAsset of a release signed keyless (D41):
+// the release workflow lists it in ChecksumsAsset, whose bundle is the signature.
+// Example: text, err := update.EncodeManifest(m)
+func EncodeManifest(m Manifest) ([]byte, error) {
+	if err := m.validate(); err != nil {
+		return nil, err
+	}
+	return m.encode(), nil
+}
+
+// ManifestOfChecksums parses text only after it matches its ManifestAsset line in sums, the ChecksumsAsset whose
+// keyless signature the caller already verified. A manifest is never read before it is verified.
+// Example: if err := keyless.Verify(sums, bundle, w, tag); err == nil { m, err = update.ManifestOfChecksums(text, sums) }
+func ManifestOfChecksums(text, sums []byte) (Manifest, error) {
+	if err := VerifyChecksum(ManifestAsset, text, sums); err != nil {
+		return Manifest{}, err
+	}
+	return parseManifest(text)
+}
+
 func (m Manifest) encode() []byte {
 	return []byte(manifestVersionKey + manifestSeparator + m.Version + manifestLineEnd +
 		manifestImageKey + manifestSeparator + m.Image + manifestLineEnd +

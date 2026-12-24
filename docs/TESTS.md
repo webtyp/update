@@ -30,3 +30,5 @@
 | [TestCheckCompose](../tests/manifest_test.go#L170) | Accepts matching `compose.yaml` bytes and rejects tampered bytes (`ErrComposeMismatch`) |
 | [TestInstallRelease_VerifiedBinaryReplacesTheOldOne](../tests/release_test.go) | A verified release replaces the binary and leaves the old one as backup |
 | [TestInstallRelease_UnverifiedOrTamperedNeverTouchesTheBinary](../tests/release_test.go) | A bad signature, a missing verifier or a binary that does not match `checksums.txt` leave the installed binary untouched |
+| [TestInstallScriptShWithInstallPath](../tests/bootstrap_test.go) | Generates a valid bash bootstrap script with pinned cosign verification and optional root install path |
+| [TestManifest_OfChecksums](../tests/manifest_test.go) | Verifies manifest checksum matching |
