@@ -26,6 +26,7 @@
 - `ResolveLatestVersion(source string, download func(string) ([]byte, error)) (string, error)`: Returns the latest release tag name from a GitHub repository URL.
 - `IsOutdated(current, latest string) bool`: Reports whether the current version is strictly older than the latest semver version.
 - `DefaultDownload(url string) ([]byte, error)`: Downloads content from a URL with GitHub-specific headers and authentication support.
+- `InstallRelease(src ReleaseSource, asset, tag, exePath string) (string, error)`: Downloads the asset of a release with `checksums.txt` and its Sigstore bundle, verifies the signature (`src.Verify`, required: `ErrNoVerifier`) and the checksum, then `Swap`s it over `exePath`; returns the backup. The one self-update path for every webtyp binary (skill **binary-release**).
 - `Swap(targetPath, newFilePath string) (string, error)`: Backs up the target and moves the new file into its place; returns the backup path.
 - `Rollback(targetPath, backupPath string) error`: Restores a backup file over the target path.
 - `EnvGitHubToken`: Environment variable name for the primary GitHub token.

@@ -18,6 +18,7 @@ Reusable self-update primitives for native Go CLIs and servers: version resoluti
 
 1. **Resolve & verify a binary release:**
    Call `update.ResolveLatestVersion`, download the binary, `checksums.txt`, and `checksums.txt.sigstore.json`, then verify with `keyless.Verify(sums, bundle, update.ReleaseOf("owner/repo"), tag)` and `update.VerifyChecksum`.
+   Or in one call: `update.InstallRelease(src, asset, tag, exePath)` downloads, verifies (signature, then checksum) and swaps.
 2. **Swap & rollback:**
    Replace the running binary atomically with `update.Swap(target, newBinary)` and restore on failure with `update.Rollback(target, backup)`.
 3. **Verify signed container manifests:**

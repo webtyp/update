@@ -28,3 +28,5 @@
 | [TestManifest_Invalid](../tests/manifest_test.go#L126) | Validates semver, image, digest, and compose digest fields on `SignManifest` |
 | [TestDigest](../tests/manifest_test.go#L163) | Computes `"sha256:"` + lowercase hex digest |
 | [TestCheckCompose](../tests/manifest_test.go#L170) | Accepts matching `compose.yaml` bytes and rejects tampered bytes (`ErrComposeMismatch`) |
+| [TestInstallRelease_VerifiedBinaryReplacesTheOldOne](../tests/release_test.go) | A verified release replaces the binary and leaves the old one as backup |
+| [TestInstallRelease_UnverifiedOrTamperedNeverTouchesTheBinary](../tests/release_test.go) | A bad signature, a missing verifier or a binary that does not match `checksums.txt` leave the installed binary untouched |
